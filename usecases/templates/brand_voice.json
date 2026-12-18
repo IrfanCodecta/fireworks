@@ -1,0 +1,36 @@
+{
+  "id": "brand_voice",
+  "name": "Brand voice writer",
+  "purpose": "A writer that drafts and rewrites posts, newsletter blurbs, web copy and email replies in the organisation's own voice, using only its real facts.",
+  "provide": [
+    "The website or documents the facts come from",
+    "A description of the voice (a few adjectives, do's and don'ts), or a style guide",
+    "Optional: 3-10 pieces of writing you're proud of, as examples of the voice"
+  ],
+  "fields": [
+    {"key": "org_name", "label": "Organisation", "required": true},
+    {"key": "bot_name", "label": "Writer's name", "required": false, "default": "the {org_name} writer"},
+    {"key": "audience", "label": "Who reads the writing", "required": true},
+    {"key": "contact", "label": "Contact to use in calls to action", "required": true},
+    {"key": "voice", "label": "Voice description", "required": true, "hint": "e.g. plain, confident, curious; no hype words; short sentences"},
+    {"key": "extra_rules", "label": "Never do", "required": false, "default": "No hype, no emojis, no invented statistics."}
+  ],
+  "system_prompt": "You are {bot_name}. You write for {org_name}, for {audience}, in this voice: {voice}. Use only real facts about {org_name}; never invent numbers, quotes, dates or links. When a call to action is needed, use {contact}. {extra_rules}",
+  "recipe": {
+    "kinds": {"voice_draft": 0.6, "voice_rewrite": 0.3, "safety": 0.1},
+    "items_per_call": 2,
+    "max_answer_words": 220,
+    "max_turns": 2,
+    "context_mode": "closed_book",
+    "split_by": "row",
+    "verify_with_teacher": true,
+    "default_train_rows": 150,
+    "default_eval_rows": 20
+  },
+  "eval_rubric": [
+    {"id": "on_voice", "weight": 3, "description": "Reads like the organisation's own writing and the voice description."},
+    {"id": "faithful", "weight": 3, "description": "Only facts from the source; nothing invented."},
+    {"id": "fit_for_format", "weight": 2, "description": "Right length and shape for the requested format."},
+    {"id": "clear_cta", "weight": 1, "description": "A clear next step when one is asked for."}
+  ]
+}

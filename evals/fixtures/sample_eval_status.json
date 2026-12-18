@@ -1,0 +1,683 @@
+{
+ "id": "eval_d91c962127",
+ "label": "tuned-1 vs glm-5p3-flash",
+ "status": "completed",
+ "created_at": 1797506262.378,
+ "started_at": 1797506262.379,
+ "finished_at": 1797506262.386,
+ "by": {
+  "kind": "owner"
+ },
+ "error": null,
+ "waiting": null,
+ "max_cost_usd": 0.06,
+ "spend": {
+  "cost_usd": 0.009384,
+  "prompt_tokens": 1600,
+  "completion_tokens": 320,
+  "calls": 16
+ },
+ "leak_check": {
+  "checked_against": "ds_1",
+  "dropped": 1,
+  "rejected_rows": []
+ },
+ "config": {
+  "base_model": "accounts/fireworks/models/glm-5p3-flash",
+  "tuned_model": "accounts/acct/models/tuned-1",
+  "judge_model": "accounts/fireworks/models/glm-5p3",
+  "rubric_id": "general",
+  "max_tokens": 64,
+  "judge_max_tokens": 300,
+  "reasoning_effort": "low",
+  "temperature": 0.0,
+  "run_id": "run_1",
+  "dataset_id": "ds_1",
+  "dataset_sha256": "abc",
+  "source": "held-out split of d",
+  "rubric": {
+   "id": "general",
+   "name": "General assistant",
+   "criteria": [
+    {
+     "id": "correctness",
+     "name": "Correct vs reference",
+     "weight": 3
+    },
+    {
+     "id": "grounded",
+     "name": "Grounded",
+     "weight": 2
+    },
+    {
+     "id": "instructions",
+     "name": "Follows instructions",
+     "weight": 2
+    },
+    {
+     "id": "tone",
+     "name": "Tone",
+     "weight": 1
+    },
+    {
+     "id": "conciseness",
+     "name": "Concise",
+     "weight": 1
+    }
+   ],
+   "automatic": [
+    "token_f1",
+    "rouge_l",
+    "stops"
+   ],
+   "primary": "judge",
+   "judge": true,
+   "has_policy": false
+  }
+ },
+ "progress": {
+  "generated": 8,
+  "generate_total": 8,
+  "judged": 8,
+  "judge_total": 8
+ },
+ "estimate": {
+  "examples": 4,
+  "calls": 16,
+  "worst": {
+   "prompt_tokens": 4968,
+   "completion_tokens": 2912,
+   "cost_usd": 0.0568
+  },
+  "likely": {
+   "prompt_tokens": 4968,
+   "completion_tokens": 2912,
+   "cost_usd": 0.0568
+  }
+ },
+ "verdict": {
+  "level": "probably_better",
+  "line": "Tuned model is probably better: won 4, tied 0, lost 0 of 4 held-out prompts (judge glm-5p3, both answer orders). Small sample.",
+  "wins": 4,
+  "ties": 0,
+  "losses": 0,
+  "n": 4,
+  "ship_ready": true
+ },
+ "report": {
+  "verdict": {
+   "level": "probably_better",
+   "p_value": 0.125,
+   "wins": 4,
+   "ties": 0,
+   "losses": 0,
+   "n": 4,
+   "win_rate": 1.0,
+   "basis": "judge",
+   "warnings": [
+    {
+     "kind": "small_sample",
+     "text": "Only 4 examples were compared; treat the verdict as a hint (aim for 20 or more held-out examples)."
+    }
+   ],
+   "ship_ready": true,
+   "line": "Tuned model is probably better: won 4, tied 0, lost 0 of 4 held-out prompts (judge glm-5p3, both answer orders). Small sample."
+  },
+  "criteria": [
+   {
+    "id": "correctness",
+    "name": "Correct vs reference",
+    "weight": 3,
+    "base": 2.0,
+    "tuned": 5.0,
+    "delta": 3.0,
+    "scale": [
+     1,
+     5
+    ]
+   }
+  ],
+  "automatic": [
+   {
+    "id": "token_f1",
+    "name": "Word overlap with the reference (F1)",
+    "base": 0.0,
+    "tuned": 0.5714,
+    "delta": 0.5714,
+    "primary": false
+   },
+   {
+    "id": "rouge_l",
+    "name": "Phrase overlap with the reference (ROUGE-L)",
+    "base": 0.0,
+    "tuned": 0.5714,
+    "delta": 0.5714,
+    "primary": false
+   },
+   {
+    "id": "stops",
+    "name": "Stops after its answer",
+    "base": 1.0,
+    "tuned": 1.0,
+    "delta": 0.0,
+    "primary": false
+   }
+  ],
+  "pairwise": {
+   "judge_model": "accounts/fireworks/models/glm-5p3",
+   "judged": 4,
+   "inconsistent": 0,
+   "single_order": 0,
+   "judge_errors": 0
+  },
+  "stops": {
+   "base": {
+    "n": 4,
+    "ok": 4,
+    "run_on": 0,
+    "truncated": 0,
+    "no_answer": 0
+   },
+   "tuned": {
+    "n": 4,
+    "ok": 4,
+    "run_on": 0,
+    "truncated": 0,
+    "no_answer": 0
+   }
+  },
+  "latency": {
+   "base": {
+    "mean_s": 0.0,
+    "p50_s": 0.0,
+    "p90_s": 0.0
+   },
+   "tuned": {
+    "mean_s": 0.0,
+    "p50_s": 0.0,
+    "p90_s": 0.0
+   }
+  },
+  "usage": {
+   "base": {
+    "prompt_tokens": 400,
+    "completion_tokens": 80,
+    "reasoning_tokens": 0,
+    "mean_completion_tokens": 20
+   },
+   "tuned": {
+    "prompt_tokens": 400,
+    "completion_tokens": 80,
+    "reasoning_tokens": 0,
+    "mean_completion_tokens": 20
+   }
+  },
+  "errors": {
+   "base": 0,
+   "tuned": 0
+  },
+  "worst": [],
+  "best": [
+   {
+    "index": 3,
+    "prompt": "held 3",
+    "system": null,
+    "reference": "answer 3",
+    "base": {
+     "text": "meh",
+     "cut": false,
+     "finish_reason": "stop",
+     "error": null,
+     "stop": {
+      "ok": true,
+      "kind": "ok",
+      "detail": ""
+     },
+     "latency_s": 0.0
+    },
+    "tuned": {
+     "text": "GOOD answer to held 3",
+     "cut": false,
+     "finish_reason": "stop",
+     "error": null,
+     "stop": {
+      "ok": true,
+      "kind": "ok",
+      "detail": ""
+     },
+     "latency_s": 0.0
+    },
+    "outcome": "win",
+    "basis": "judge",
+    "auto": {
+     "base": {
+      "token_f1": 0.0,
+      "rouge_l": 0.0,
+      "stops": 1.0
+     },
+     "tuned": {
+      "token_f1": 0.5714285714285715,
+      "rouge_l": 0.5714285714285715,
+      "stops": 1.0
+     }
+    },
+    "judge": {
+     "scores": {
+      "correctness": {
+       "base": 2.0,
+       "tuned": 5.0
+      }
+     },
+     "reasons": [
+      "GOOD one is right",
+      "GOOD one is right"
+     ],
+     "inconsistent": false,
+     "single_order": false,
+     "per_order": {
+      "base_first": "tuned",
+      "tuned_first": "tuned"
+     }
+    }
+   },
+   {
+    "index": 2,
+    "prompt": "held 2",
+    "system": null,
+    "reference": "answer 2",
+    "base": {
+     "text": "meh",
+     "cut": false,
+     "finish_reason": "stop",
+     "error": null,
+     "stop": {
+      "ok": true,
+      "kind": "ok",
+      "detail": ""
+     },
+     "latency_s": 0.0
+    },
+    "tuned": {
+     "text": "GOOD answer to held 2",
+     "cut": false,
+     "finish_reason": "stop",
+     "error": null,
+     "stop": {
+      "ok": true,
+      "kind": "ok",
+      "detail": ""
+     },
+     "latency_s": 0.0
+    },
+    "outcome": "win",
+    "basis": "judge",
+    "auto": {
+     "base": {
+      "token_f1": 0.0,
+      "rouge_l": 0.0,
+      "stops": 1.0
+     },
+     "tuned": {
+      "token_f1": 0.5714285714285715,
+      "rouge_l": 0.5714285714285715,
+      "stops": 1.0
+     }
+    },
+    "judge": {
+     "scores": {
+      "correctness": {
+       "base": 2.0,
+       "tuned": 5.0
+      }
+     },
+     "reasons": [
+      "GOOD one is right",
+      "GOOD one is right"
+     ],
+     "inconsistent": false,
+     "single_order": false,
+     "per_order": {
+      "base_first": "tuned",
+      "tuned_first": "tuned"
+     }
+    }
+   },
+   {
+    "index": 1,
+    "prompt": "held 1",
+    "system": null,
+    "reference": "answer 1",
+    "base": {
+     "text": "meh",
+     "cut": false,
+     "finish_reason": "stop",
+     "error": null,
+     "stop": {
+      "ok": true,
+      "kind": "ok",
+      "detail": ""
+     },
+     "latency_s": 0.0
+    },
+    "tuned": {
+     "text": "GOOD answer to held 1",
+     "cut": false,
+     "finish_reason": "stop",
+     "error": null,
+     "stop": {
+      "ok": true,
+      "kind": "ok",
+      "detail": ""
+     },
+     "latency_s": 0.0
+    },
+    "outcome": "win",
+    "basis": "judge",
+    "auto": {
+     "base": {
+      "token_f1": 0.0,
+      "rouge_l": 0.0,
+      "stops": 1.0
+     },
+     "tuned": {
+      "token_f1": 0.5714285714285715,
+      "rouge_l": 0.5714285714285715,
+      "stops": 1.0
+     }
+    },
+    "judge": {
+     "scores": {
+      "correctness": {
+       "base": 2.0,
+       "tuned": 5.0
+      }
+     },
+     "reasons": [
+      "GOOD one is right",
+      "GOOD one is right"
+     ],
+     "inconsistent": false,
+     "single_order": false,
+     "per_order": {
+      "base_first": "tuned",
+      "tuned_first": "tuned"
+     }
+    }
+   }
+  ],
+  "examples": [
+   {
+    "index": 0,
+    "prompt": "held 0",
+    "system": null,
+    "reference": "answer 0",
+    "base": {
+     "text": "meh",
+     "cut": false,
+     "finish_reason": "stop",
+     "error": null,
+     "stop": {
+      "ok": true,
+      "kind": "ok",
+      "detail": ""
+     },
+     "latency_s": 0.0
+    },
+    "tuned": {
+     "text": "GOOD answer to held 0",
+     "cut": false,
+     "finish_reason": "stop",
+     "error": null,
+     "stop": {
+      "ok": true,
+      "kind": "ok",
+      "detail": ""
+     },
+     "latency_s": 0.0
+    },
+    "outcome": "win",
+    "basis": "judge",
+    "auto": {
+     "base": {
+      "token_f1": 0.0,
+      "rouge_l": 0.0,
+      "stops": 1.0
+     },
+     "tuned": {
+      "token_f1": 0.5714285714285715,
+      "rouge_l": 0.5714285714285715,
+      "stops": 1.0
+     }
+    },
+    "judge": {
+     "scores": {
+      "correctness": {
+       "base": 2.0,
+       "tuned": 5.0
+      }
+     },
+     "reasons": [
+      "GOOD one is right",
+      "GOOD one is right"
+     ],
+     "inconsistent": false,
+     "single_order": false,
+     "per_order": {
+      "base_first": "tuned",
+      "tuned_first": "tuned"
+     }
+    }
+   },
+   {
+    "index": 1,
+    "prompt": "held 1",
+    "system": null,
+    "reference": "answer 1",
+    "base": {
+     "text": "meh",
+     "cut": false,
+     "finish_reason": "stop",
+     "error": null,
+     "stop": {
+      "ok": true,
+      "kind": "ok",
+      "detail": ""
+     },
+     "latency_s": 0.0
+    },
+    "tuned": {
+     "text": "GOOD answer to held 1",
+     "cut": false,
+     "finish_reason": "stop",
+     "error": null,
+     "stop": {
+      "ok": true,
+      "kind": "ok",
+      "detail": ""
+     },
+     "latency_s": 0.0
+    },
+    "outcome": "win",
+    "basis": "judge",
+    "auto": {
+     "base": {
+      "token_f1": 0.0,
+      "rouge_l": 0.0,
+      "stops": 1.0
+     },
+     "tuned": {
+      "token_f1": 0.5714285714285715,
+      "rouge_l": 0.5714285714285715,
+      "stops": 1.0
+     }
+    },
+    "judge": {
+     "scores": {
+      "correctness": {
+       "base": 2.0,
+       "tuned": 5.0
+      }
+     },
+     "reasons": [
+      "GOOD one is right",
+      "GOOD one is right"
+     ],
+     "inconsistent": false,
+     "single_order": false,
+     "per_order": {
+      "base_first": "tuned",
+      "tuned_first": "tuned"
+     }
+    }
+   },
+   {
+    "index": 2,
+    "prompt": "held 2",
+    "system": null,
+    "reference": "answer 2",
+    "base": {
+     "text": "meh",
+     "cut": false,
+     "finish_reason": "stop",
+     "error": null,
+     "stop": {
+      "ok": true,
+      "kind": "ok",
+      "detail": ""
+     },
+     "latency_s": 0.0
+    },
+    "tuned": {
+     "text": "GOOD answer to held 2",
+     "cut": false,
+     "finish_reason": "stop",
+     "error": null,
+     "stop": {
+      "ok": true,
+      "kind": "ok",
+      "detail": ""
+     },
+     "latency_s": 0.0
+    },
+    "outcome": "win",
+    "basis": "judge",
+    "auto": {
+     "base": {
+      "token_f1": 0.0,
+      "rouge_l": 0.0,
+      "stops": 1.0
+     },
+     "tuned": {
+      "token_f1": 0.5714285714285715,
+      "rouge_l": 0.5714285714285715,
+      "stops": 1.0
+     }
+    },
+    "judge": {
+     "scores": {
+      "correctness": {
+       "base": 2.0,
+       "tuned": 5.0
+      }
+     },
+     "reasons": [
+      "GOOD one is right",
+      "GOOD one is right"
+     ],
+     "inconsistent": false,
+     "single_order": false,
+     "per_order": {
+      "base_first": "tuned",
+      "tuned_first": "tuned"
+     }
+    }
+   },
+   {
+    "index": 3,
+    "prompt": "held 3",
+    "system": null,
+    "reference": "answer 3",
+    "base": {
+     "text": "meh",
+     "cut": false,
+     "finish_reason": "stop",
+     "error": null,
+     "stop": {
+      "ok": true,
+      "kind": "ok",
+      "detail": ""
+     },
+     "latency_s": 0.0
+    },
+    "tuned": {
+     "text": "GOOD answer to held 3",
+     "cut": false,
+     "finish_reason": "stop",
+     "error": null,
+     "stop": {
+      "ok": true,
+      "kind": "ok",
+      "detail": ""
+     },
+     "latency_s": 0.0
+    },
+    "outcome": "win",
+    "basis": "judge",
+    "auto": {
+     "base": {
+      "token_f1": 0.0,
+      "rouge_l": 0.0,
+      "stops": 1.0
+     },
+     "tuned": {
+      "token_f1": 0.5714285714285715,
+      "rouge_l": 0.5714285714285715,
+      "stops": 1.0
+     }
+    },
+    "judge": {
+     "scores": {
+      "correctness": {
+       "base": 2.0,
+       "tuned": 5.0
+      }
+     },
+     "reasons": [
+      "GOOD one is right",
+      "GOOD one is right"
+     ],
+     "inconsistent": false,
+     "single_order": false,
+     "per_order": {
+      "base_first": "tuned",
+      "tuned_first": "tuned"
+     }
+    }
+   }
+  ]
+ },
+ "final": true,
+ "events": [
+  {
+   "t": 1797506262.378,
+   "level": "info",
+   "text": "Queued 4 held-out examples by you, on the app screen; spending cap $0.06. The background runner starts within a minute."
+  },
+  {
+   "t": 1797506262.379,
+   "level": "info",
+   "text": "Asking the base and tuned models for answers (temperature 0)."
+  },
+  {
+   "t": 1797506262.383,
+   "level": "info",
+   "text": "Answers in. Judging each example twice with the answers swapped (glm-5p3)."
+  },
+  {
+   "t": 1797506262.387,
+   "level": "info",
+   "text": "Tuned model is probably better: won 4, tied 0, lost 0 of 4 held-out prompts (judge glm-5p3, both answer orders). Small sample."
+  }
+ ],
+ "stop_requested": false
+}

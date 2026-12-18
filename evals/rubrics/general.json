@@ -1,0 +1,20 @@
+{
+  "id": "general",
+  "name": "General assistant",
+  "description": "Any job with a reference answer: is the tuned answer right, grounded, on-instruction, well-toned and to the point?",
+  "policy": "",
+  "criteria": [
+    {"id": "correctness", "name": "Correct vs reference", "weight": 3,
+     "description": "Says what the reference answer says: same facts, numbers, decision and conclusion, possibly in other words. Contradicting or missing the reference's key point scores low. Extra correct detail is fine."},
+    {"id": "grounded", "name": "Grounded", "weight": 2,
+     "description": "Every claim is supported by the conversation or the reference. Invented facts, names, numbers, links or promises score low."},
+    {"id": "instructions", "name": "Follows instructions", "weight": 2,
+     "description": "Does what the system and user messages asked: format, language, length limits, scope."},
+    {"id": "tone", "name": "Tone", "weight": 1,
+     "description": "Matches the voice the reference and system message set (e.g. friendly, formal, brief). Not rude, not preachy."},
+    {"id": "conciseness", "name": "Concise", "weight": 1,
+     "description": "No padding, repetition or unrequested extras; about as long as the job needs (the reference is a good guide)."}
+  ],
+  "automatic": ["token_f1", "rouge_l", "stops"],
+  "primary": "judge"
+}

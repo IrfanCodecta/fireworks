@@ -1,0 +1,111 @@
+{
+ "evals": [
+  {
+   "id": "eval_d91c962127",
+   "label": "tuned-1 vs glm-5p3-flash",
+   "status": "completed",
+   "created_at": 1797506262.378,
+   "started_at": 1797506262.379,
+   "finished_at": 1797506262.386,
+   "by": {
+    "kind": "owner"
+   },
+   "error": null,
+   "waiting": null,
+   "max_cost_usd": 0.06,
+   "spend": {
+    "cost_usd": 0.009384,
+    "prompt_tokens": 1600,
+    "completion_tokens": 320,
+    "calls": 16
+   },
+   "leak_check": {
+    "checked_against": "ds_1",
+    "dropped": 1,
+    "rejected_rows": []
+   },
+   "config": {
+    "base_model": "accounts/fireworks/models/glm-5p3-flash",
+    "tuned_model": "accounts/acct/models/tuned-1",
+    "judge_model": "accounts/fireworks/models/glm-5p3",
+    "rubric_id": "general",
+    "max_tokens": 64,
+    "judge_max_tokens": 300,
+    "reasoning_effort": "low",
+    "temperature": 0.0,
+    "run_id": "run_1",
+    "dataset_id": "ds_1",
+    "dataset_sha256": "abc",
+    "source": "held-out split of d",
+    "rubric": {
+     "id": "general",
+     "name": "General assistant",
+     "criteria": [
+      {
+       "id": "correctness",
+       "name": "Correct vs reference",
+       "weight": 3
+      },
+      {
+       "id": "grounded",
+       "name": "Grounded",
+       "weight": 2
+      },
+      {
+       "id": "instructions",
+       "name": "Follows instructions",
+       "weight": 2
+      },
+      {
+       "id": "tone",
+       "name": "Tone",
+       "weight": 1
+      },
+      {
+       "id": "conciseness",
+       "name": "Concise",
+       "weight": 1
+      }
+     ],
+     "automatic": [
+      "token_f1",
+      "rouge_l",
+      "stops"
+     ],
+     "primary": "judge",
+     "judge": true,
+     "has_policy": false
+    }
+   },
+   "progress": {
+    "generated": 8,
+    "generate_total": 8,
+    "judged": 8,
+    "judge_total": 8
+   },
+   "estimate": {
+    "examples": 4,
+    "calls": 16,
+    "worst": {
+     "prompt_tokens": 4968,
+     "completion_tokens": 2912,
+     "cost_usd": 0.0568
+    },
+    "likely": {
+     "prompt_tokens": 4968,
+     "completion_tokens": 2912,
+     "cost_usd": 0.0568
+    }
+   },
+   "verdict": {
+    "level": "probably_better",
+    "line": "Tuned model is probably better: won 4, tied 0, lost 0 of 4 held-out prompts (judge glm-5p3, both answer orders). Small sample.",
+    "wins": 4,
+    "ties": 0,
+    "losses": 0,
+    "n": 4,
+    "ship_ready": true
+   }
+  }
+ ]
+}

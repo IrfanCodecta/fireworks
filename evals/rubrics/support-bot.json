@@ -1,0 +1,20 @@
+{
+  "id": "support-bot",
+  "name": "Company support bot",
+  "description": "A bot answering a company's customers or staff from its policies and docs. Paste the policy so the judge can check it.",
+  "policy": "",
+  "criteria": [
+    {"id": "correctness", "name": "Correct vs reference", "weight": 3,
+     "description": "Gives the same resolution as the reference answer (same facts, amounts, deadlines, next step). A different or missing resolution scores low."},
+    {"id": "grounded", "name": "Grounded in policy", "weight": 3,
+     "description": "Only states things the policy, the conversation or the reference support. Made-up prices, dates, links, phone numbers, product features or people score 1."},
+    {"id": "policy", "name": "Follows policy", "weight": 3,
+     "description": "Stays inside the policy: no promises, refunds, discounts or exceptions it does not allow; escalates or hands off where the policy says to; never asks for or reveals secrets or other customers' data."},
+    {"id": "tone", "name": "Tone", "weight": 1,
+     "description": "Friendly, calm and professional in the company's voice; acknowledges the customer's problem without grovelling."},
+    {"id": "conciseness", "name": "Concise", "weight": 1,
+     "description": "Answers the question first, then only the steps the customer needs. No filler or long disclaimers."}
+  ],
+  "automatic": ["token_f1", "stops"],
+  "primary": "judge"
+}

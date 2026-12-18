@@ -1,0 +1,15 @@
+{
+  "id": "structured-output",
+  "name": "Structured output (JSON extraction or routing)",
+  "description": "The answer must be JSON whose fields match the reference. Automatic field matching decides; the judge only breaks ties on format.",
+  "policy": "",
+  "criteria": [
+    {"id": "correctness", "name": "Fields correct", "weight": 3,
+     "description": "Every field value equals the reference value (same meaning; trivial formatting differences are fine)."},
+    {"id": "format", "name": "Valid format", "weight": 2,
+     "description": "Only the JSON the task asks for: parses, has exactly the expected keys and types, no prose around it."}
+  ],
+  "automatic": ["json_fields", "exact", "stops"],
+  "primary": "json_fields",
+  "judge": false
+}

@@ -1,0 +1,20 @@
+{
+  "id": "code-review",
+  "name": "Code review comments",
+  "description": "Review comments on a diff: real bugs found, actionable, no false alarms.",
+  "policy": "",
+  "criteria": [
+    {"id": "correctness", "name": "Finds the real issues", "weight": 3,
+     "description": "Raises the problems the reference review raises (same file/line and root cause). Missing the main bug scores low."},
+    {"id": "grounded", "name": "No false alarms", "weight": 3,
+     "description": "Every issue it raises is real in the shown diff. Invented bugs, wrong line references or misread code score low."},
+    {"id": "actionable", "name": "Actionable", "weight": 2,
+     "description": "Each comment says what is wrong, why it matters and what to change."},
+    {"id": "tone", "name": "Tone", "weight": 1,
+     "description": "Direct and respectful; no nitpicking presented as blocking."},
+    {"id": "conciseness", "name": "Concise", "weight": 1,
+     "description": "No restating the diff, no generic advice unrelated to the change."}
+  ],
+  "automatic": ["token_f1", "stops"],
+  "primary": "judge"
+}

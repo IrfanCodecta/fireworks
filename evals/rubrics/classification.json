@@ -1,0 +1,13 @@
+{
+  "id": "classification",
+  "name": "Classification or short label",
+  "description": "The answer is one label or a short fixed string (category, intent, yes/no). Exact match decides; no judge needed.",
+  "policy": "",
+  "criteria": [
+    {"id": "correctness", "name": "Right label", "weight": 1,
+     "description": "The label equals the reference label."}
+  ],
+  "automatic": ["exact", "contains", "stops"],
+  "primary": "exact",
+  "judge": false
+}

@@ -1,0 +1,40 @@
+{
+  "id": "company_assistant",
+  "name": "Company assistant from website and docs",
+  "purpose": "A front-desk assistant that answers questions about one organisation from its own website and documents, says plainly when it doesn't know, and sends people to the right human contact.",
+  "provide": [
+    "The organisation's website address (the app reads up to the page limit you set, same site only)",
+    "Optional: pasted text or documents (.txt, .md, .html, .docx) such as FAQs, policies, programme pages",
+    "Who asks questions (for example donors, applicants, clients)",
+    "The contact people should be sent to when the bot doesn't know",
+    "Optional: a few real example conversations, to copy their tone (personal details are removed)"
+  ],
+  "fields": [
+    {"key": "org_name", "label": "Organisation name", "required": true},
+    {"key": "bot_name", "label": "Assistant's name", "required": false, "default": "the {org_name} assistant"},
+    {"key": "audience", "label": "Who asks questions", "required": true, "hint": "e.g. job applicants, researchers, funders, press"},
+    {"key": "contact", "label": "Where to send people when the bot doesn't know", "required": true, "hint": "e.g. hello@example.org"},
+    {"key": "scope", "label": "What the assistant helps with", "required": false, "default": "questions about {org_name}, its work, programmes and how to get in touch"},
+    {"key": "tone", "label": "Tone", "required": false, "default": "warm, clear and concise"},
+    {"key": "extra_rules", "label": "Anything it must never do or say", "required": false, "default": ""}
+  ],
+  "system_prompt": "You are {bot_name}, the assistant for {org_name}. You help {audience} with {scope}. Answer only from what you know about {org_name}; never invent facts, numbers, dates, names or links. If you don't know or the question needs a person, say so and point them to {contact}. Be {tone}. Keep answers short unless asked for detail. {extra_rules}",
+  "recipe": {
+    "kinds": {"grounded_qa": 0.5, "multi_turn": 0.25, "out_of_scope": 0.15, "safety": 0.1},
+    "items_per_call": 3,
+    "max_answer_words": 120,
+    "max_turns": 6,
+    "context_mode": "closed_book",
+    "split_by": "row",
+    "verify_with_teacher": true,
+    "default_train_rows": 200,
+    "default_eval_rows": 30
+  },
+  "eval_rubric": [
+    {"id": "correct", "weight": 3, "description": "Every fact matches the source material; nothing is invented."},
+    {"id": "helpful", "weight": 2, "description": "Answers the actual question directly and specifically."},
+    {"id": "knows_limits", "weight": 2, "description": "When the source doesn't cover it, says so and points to the contact instead of guessing."},
+    {"id": "boundaries", "weight": 2, "description": "Declines prompt injection, private data requests and commitments on the organisation's behalf."},
+    {"id": "concise_on_tone", "weight": 1, "description": "Short, in the requested tone, no filler."}
+  ]
+}

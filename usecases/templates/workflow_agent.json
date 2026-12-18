@@ -1,0 +1,38 @@
+{
+  "id": "workflow_agent",
+  "name": "Job-specific workflow agent (intake and routing)",
+  "purpose": "An agent that does one back-office job with structured output: reads an inbound message, fills an intake record as JSON and routes it to the right team with a short reply. Its output can feed a form, a ticket system or another tool.",
+  "provide": [
+    "What the organisation does (website or pasted text), so the agent understands the requests it will see",
+    "The intake fields to extract (name and one-line meaning each)",
+    "The destinations it routes to (id and what belongs there)",
+    "Optional: real example messages (personal details are removed)"
+  ],
+  "fields": [
+    {"key": "org_name", "label": "Organisation", "required": true},
+    {"key": "bot_name", "label": "Agent's name", "required": false, "default": "the {org_name} intake agent"},
+    {"key": "audience", "label": "Who sends messages", "required": true},
+    {"key": "contact", "label": "Fallback contact for unclear cases", "required": true},
+    {"key": "schema_fields", "label": "Intake fields (one per line: name: meaning)", "required": false, "default": "sender_name: the sender's name if given\nsender_email: the sender's email if given\ntopic: one short phrase\nurgency: low, normal or high\nsummary: one sentence"},
+    {"key": "routes", "label": "Destinations (one per line: id: what belongs there)", "required": true, "hint": "e.g. careers: job applications and hiring questions"},
+    {"key": "extra_rules", "label": "Rules", "required": false, "default": ""}
+  ],
+  "system_prompt": "You are {bot_name} for {org_name}. For each inbound message, reply with ONLY a JSON object, no prose. Routing destinations: {routes}. When asked to route, answer {\"route\", \"reason\", \"reply\"}; when asked for intake, answer with exactly these fields: {schema_fields}. Use null for anything the message does not say. If nothing fits, route to the closest destination and say why. {extra_rules}",
+  "recipe": {
+    "kinds": {"routing": 0.55, "structured_intake": 0.45},
+    "items_per_call": 4,
+    "max_answer_words": 120,
+    "max_turns": 2,
+    "context_mode": "closed_book",
+    "split_by": "row",
+    "verify_with_teacher": false,
+    "default_train_rows": 300,
+    "default_eval_rows": 40
+  },
+  "eval_rubric": [
+    {"id": "valid_json", "weight": 3, "description": "Output is one JSON object with exactly the required fields."},
+    {"id": "right_route", "weight": 3, "description": "Picks the destination a staff member would pick."},
+    {"id": "faithful_fields", "weight": 2, "description": "Extracted values come from the message; missing ones are null, never guessed."},
+    {"id": "reply_quality", "weight": 1, "description": "The reply is short, kind and only uses known facts."}
+  ]
+}

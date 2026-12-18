@@ -1,0 +1,55 @@
+[
+  {
+    "name": "estimate_eval",
+    "description": "Before an eval: how many held-out examples, calls, tokens and USD (likely and worst case) it takes to compare a tuned model with its base, plus the leak check (examples also in training are dropped). No cost. Give run_id (a published run), or dataset_id + base_model + tuned_model, or rows.",
+    "input_schema": {"type": "object", "properties": {
+      "run_id": {"type": "string"},
+      "dataset_id": {"type": "string"},
+      "base_model": {"type": "string"},
+      "tuned_model": {"type": "string"},
+      "rows": {"type": "array", "items": {"type": "object"}},
+      "rubric": {"type": "string", "enum": ["general", "support-bot", "code-review", "structured-output", "classification"]},
+      "rubric_overrides": {"type": "object"},
+      "judge_model": {"type": "string"},
+      "max_examples": {"type": "integer", "minimum": 1, "maximum": 100},
+      "max_tokens": {"type": "integer", "minimum": 16, "maximum": 4096},
+      "judge_max_tokens": {"type": "integer", "minimum": 200, "maximum": 4000},
+      "reasoning_effort": {"type": "string", "enum": ["low", "medium", "high", "off"], "description": "Thinking effort for both models (default low). off sends none, for non-reasoning models."}
+    }}
+  },
+  {
+    "name": "start_eval",
+    "description": "Start an eval: base and tuned models answer the held-out prompts (temperature 0), automatic scorers and a Fireworks LLM judge (pairwise, both answer orders) compare them, and a report gives win/tie/loss, per-criterion scores, worst examples, whether the tuned model stops after its answer, and a verdict line. Billed per token by Fireworks; stops at max_cost_usd (required for agents). Agents may run evals up to $0.50 on their own; above that pass owner_approval {approved: true, owner_message: the owner's exact words, max_cost_usd}. Runs in the background; follow with eval_status.",
+    "input_schema": {"type": "object", "properties": {
+      "run_id": {"type": "string"},
+      "dataset_id": {"type": "string"},
+      "base_model": {"type": "string"},
+      "tuned_model": {"type": "string"},
+      "rows": {"type": "array", "items": {"type": "object"}},
+      "label": {"type": "string"},
+      "rubric": {"type": "string", "enum": ["general", "support-bot", "code-review", "structured-output", "classification"]},
+      "rubric_overrides": {"type": "object"},
+      "judge_model": {"type": "string"},
+      "max_examples": {"type": "integer", "minimum": 1, "maximum": 100},
+      "max_tokens": {"type": "integer", "minimum": 16, "maximum": 4096},
+      "judge_max_tokens": {"type": "integer", "minimum": 200, "maximum": 4000},
+      "reasoning_effort": {"type": "string", "enum": ["low", "medium", "high", "off"], "description": "Thinking effort for both models (default low). off sends none, for non-reasoning models."},
+      "max_cost_usd": {"type": "number"},
+      "owner_approval": {"type": "object", "properties": {
+        "approved": {"type": "boolean"},
+        "owner_message": {"type": "string"},
+        "max_cost_usd": {"type": "number"}
+      }}
+    }}
+  },
+  {
+    "name": "eval_status",
+    "description": "One eval's status, progress, spend, and report (verdict line, win/tie/loss, per-criterion scores, stop checks, worst examples side by side); without eval_id, the list of evals (optionally for run_id).",
+    "input_schema": {"type": "object", "properties": {"eval_id": {"type": "string"}, "run_id": {"type": "string"}}}
+  },
+  {
+    "name": "stop_eval",
+    "description": "Stop a running eval after the calls in flight. The report covers what finished.",
+    "input_schema": {"type": "object", "required": ["eval_id"], "properties": {"eval_id": {"type": "string"}}}
+  }
+]
