@@ -1,0 +1,717 @@
+{
+  "id": "fireworks",
+  "name": "Fireworks Lab",
+  "version": "0.3.0",
+  "description": "Fine-tune open models on your Fireworks account (LoRA), watch training live, and publish the result to the Möbius model picker. Also provides GLM 5.3 to chats, helpers and Review Bot.",
+  "entry": "index.jsx",
+  "icon": "icon.png",
+  "offline_capable": false,
+  "permissions": {},
+  "source_files": [
+    "service.py",
+    "lab.py",
+    "runner.py",
+    "fw_client.py",
+    "starter.jsonl",
+    "test_lab.py",
+    "fireworks-lab.md",
+    "README.md",
+    "ui/App.jsx",
+    "ui/Home.jsx",
+    "ui/Settings.jsx",
+    "ui/Wizard.jsx",
+    "ui/RunPage.jsx",
+    "ui/PlanPage.jsx",
+    "ui/Audit.jsx",
+    "ui/api.js",
+    "ui/common.jsx",
+    "ui/charts.jsx",
+    "ui/style.js",
+    "ui/Evals.jsx",
+    "ui/UseCase.jsx",
+    "evals/__init__.py",
+    "evals/scorers.py",
+    "evals/judge.py",
+    "evals/report.py",
+    "evals/harness.py",
+    "evals/test_evals.py",
+    "evals/README.md",
+    "evals/rubrics/general.json",
+    "evals/rubrics/support-bot.json",
+    "evals/rubrics/code-review.json",
+    "evals/rubrics/structured-output.json",
+    "evals/rubrics/classification.json",
+    "usecases/__init__.py",
+    "usecases/api.py",
+    "usecases/jobs.py",
+    "usecases/catalog.py",
+    "usecases/ingest.py",
+    "usecases/quality.py",
+    "usecases/teacher.py",
+    "usecases/prompts/kinds.json",
+    "usecases/templates/company_assistant.json",
+    "usecases/templates/support_agent.json",
+    "usecases/templates/workflow_agent.json",
+    "usecases/templates/brand_voice.json",
+    "usecases/tests/test_usecases.py",
+    "usecases/README.md",
+    "datadoctor/__init__.py",
+    "datadoctor/checks.py",
+    "datadoctor/grow.py",
+    "datadoctor/api.py",
+    "datadoctor/test_datadoctor.py",
+    "ui/DataDoctor.jsx"
+  ],
+  "imports": [
+    "react",
+    "react-dom",
+    "@openai/apps-sdk-ui/components/Icon",
+    "recharts"
+  ],
+  "service": {
+    "id": "fireworks-lab",
+    "entry": "service.py",
+    "access": "self"
+  },
+  "schedule": {
+    "default": "* * * * *",
+    "user_configurable": false,
+    "job": "tick.py"
+  },
+  "skills": [
+    "fireworks-lab.md"
+  ],
+  "tools": [
+    {
+      "name": "status",
+      "description": "Fireworks Lab status: whether the Fireworks key works for training (account id), active runs, plans waiting for the owner, datasets, published models, the owner's agent-run setting and the resulting policy. Call first.",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "list_models",
+      "description": "Base models Fireworks can fine-tune serverlessly right now (fetched live), each flagged free (trains at no cost, one run per model at a time) and servable_after_tuning (the tuned model can be published to the Möbius model picker; others are training-only). Includes the training price per 1M tokens.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "refresh": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "upload_dataset",
+      "description": "Create a training dataset from a JSONL file path under /data, inline rows, or starter: true (the built-in example). Rows: {messages:[...ending with the assistant answer]}, {prompt, completion} or Alpaca {instruction, input, output}. A held-out evaluation split is taken automatically (eval_fraction, default 0.1, max 50 rows). Returns the dataset id, counts, sha256, row-level errors and data_check: the data doctor's findings (duplicates, contradictions, length outliers, rows too long, broken rows, held-out leakage, thin coverage, one dominant answer, size advice), each with a plain line, row count and fix ids. With dataset_id instead: check an existing dataset (optional max_seq_len, base_model); with fix: '<fix id>' save a new fixed version (the original is never changed); with grow: {n, seed_rows?, max_cost_usd?, owner_approval?, estimate_only?} have GLM 5.3 Flash write n more examples like these (billed per token; agents up to $0.25 worst case alone, above that owner_approval with the owner's exact words). Written examples wait for the owner's review in Fireworks Lab. Blocking findings stop runs until fixed.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "starter": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "eval_fraction": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.5
+          },
+          "dataset_id": {
+            "type": "string",
+            "description": "Check, fix or grow this existing dataset instead of uploading."
+          },
+          "fix": {
+            "type": "string",
+            "description": "A fix id from data_check.findings[].fixes; saves a new dataset version."
+          },
+          "max_seq_len": {
+            "type": "integer",
+            "description": "Longest-example setting to check against (default 4096)."
+          },
+          "base_model": {
+            "type": "string"
+          },
+          "grow": {
+            "type": "object",
+            "properties": {
+              "n": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 50
+              },
+              "seed_rows": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "max_cost_usd": {
+                "type": "number"
+              },
+              "estimate_only": {
+                "type": "boolean"
+              },
+              "owner_approval": {
+                "type": "object",
+                "properties": {
+                  "approved": {
+                    "type": "boolean"
+                  },
+                  "owner_message": {
+                    "type": "string"
+                  },
+                  "max_cost_usd": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "estimate_run",
+      "description": "Steps, tokens and USD estimate for a run before starting it. params: epochs, learning_rate, lora_rank (<=64 if you want to publish), batch_size, max_seq_len, eval_every, schedule (linear|constant).",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "base_model"
+        ],
+        "properties": {
+          "dataset_id": {
+            "type": "string"
+          },
+          "base_model": {
+            "type": "string"
+          },
+          "params": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "name": "start_run",
+      "description": "Ask for a LoRA fine-tuning run. What happens depends on the owner: a free-tier base (list_models free: true) starts at once while the owner's setting is 'Start free runs automatically'; with 'Always ask me', and for EVERY paid run, it becomes a plan (status 'planned') that waits in Fireworks Lab with all settings, the dataset summary and the cost estimate. The owner may edit the base model, epochs, learning rate, LoRA rank, batch size, max length, held-out share, checkpoint frequency and name, then Start or Reject it. owner_approval (the owner's exact words and limit) is shown to them but never starts a paid run. Give a short note saying why. Returns at once; follow with run_status to see planned/started/rejected and the owner's edits. Tell the owner to open Fireworks Lab when it is a plan.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "base_model"
+        ],
+        "properties": {
+          "dataset_id": {
+            "type": "string"
+          },
+          "base_model": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "params": {
+            "type": "object",
+            "description": "epochs, learning_rate, lora_rank (<=64 to publish), batch_size, max_seq_len, eval_every, schedule (linear|constant), checkpoint_every, auto_stop (default true: stop once held-out loss stops improving and keep the best version)."
+          },
+          "owner_approval": {
+            "type": "object",
+            "properties": {
+              "approved": {
+                "type": "boolean"
+              },
+              "owner_message": {
+                "type": "string"
+              },
+              "max_cost_usd": {
+                "type": "number"
+              }
+            }
+          },
+          "note": {
+            "type": "string",
+            "description": "One or two sentences for the owner: what this run should teach and why these settings."
+          },
+          "eval_fraction": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.5,
+            "description": "Held-out share to propose (default: the dataset's own split)."
+          }
+        }
+      }
+    },
+    {
+      "name": "run_status",
+      "description": "One run's status, progress, ETA, recent training and held-out loss, saved checkpoints (with held-out loss, best marked), cost so far and events. Once the run has finished, report: a plain verdict on the curves (headline, line, suggestion), the recommended saved step to publish, and sample answers to held-out questions from a published version. For an agent's request also plan_status (planned, started, auto_started or rejected) and plan_summary with the owner's changes. Without run_id, the list of runs.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "run_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "stop_run",
+      "description": "Stop a run. The step in flight finishes, what was trained so far is saved (publishable), and the Fireworks session ends.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "run_id"
+        ],
+        "properties": {
+          "run_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "publish_model",
+      "description": "Publish a finished run: create the Fireworks model (model_id: lowercase letters, digits, hyphens), load it on Fireworks serverless (pay per token, at most 3 per base model) and add it to the Möbius model picker under label. Only for servable_after_tuning bases. step picks a saved checkpoint (run_status checkpoints) instead of the last one. With action 'unpublish' (and publish_id or model) it unloads the model and removes it from the picker instead; the model stays in the Fireworks account. Runs in the background; check run_status.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "run_id": {
+            "type": "string"
+          },
+          "model_id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "publish",
+              "unpublish"
+            ]
+          },
+          "publish_id": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "step": {
+            "type": "integer",
+            "description": "Publish the checkpoint saved at this step."
+          }
+        }
+      }
+    },
+    {
+      "name": "infer",
+      "description": "One chat completion (billed per token by Fireworks): model 'base' or 'tuned' with run_id, or any Fireworks model id. temperature defaults to 0.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "messages"
+        ],
+        "properties": {
+          "run_id": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "max_tokens": {
+            "type": "integer"
+          },
+          "temperature": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "name": "estimate_eval",
+      "description": "Before an eval: how many held-out examples, calls, tokens and USD (likely and worst case) it takes to compare a tuned model with its base, plus the leak check (examples also in training are dropped). No cost. Give run_id (a published run), or dataset_id + base_model + tuned_model, or rows.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "run_id": {
+            "type": "string"
+          },
+          "dataset_id": {
+            "type": "string"
+          },
+          "base_model": {
+            "type": "string"
+          },
+          "tuned_model": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "rubric": {
+            "type": "string",
+            "enum": [
+              "general",
+              "support-bot",
+              "code-review",
+              "structured-output",
+              "classification"
+            ]
+          },
+          "rubric_overrides": {
+            "type": "object"
+          },
+          "judge_model": {
+            "type": "string"
+          },
+          "max_examples": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "max_tokens": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 4096
+          },
+          "judge_max_tokens": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 4000
+          },
+          "reasoning_effort": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "off"
+            ],
+            "description": "Thinking effort for both models (default low). off sends none, for non-reasoning models."
+          }
+        }
+      }
+    },
+    {
+      "name": "start_eval",
+      "description": "Start an eval: base and tuned models answer the held-out prompts (temperature 0), automatic scorers and a Fireworks LLM judge (pairwise, both answer orders) compare them, and a report gives win/tie/loss, per-criterion scores, worst examples, whether the tuned model stops after its answer, and a verdict line. Billed per token by Fireworks; stops at max_cost_usd (required for agents). Agents may run evals up to $0.50 on their own; above that pass owner_approval {approved: true, owner_message: the owner's exact words, max_cost_usd}. Runs in the background; follow with eval_status.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "run_id": {
+            "type": "string"
+          },
+          "dataset_id": {
+            "type": "string"
+          },
+          "base_model": {
+            "type": "string"
+          },
+          "tuned_model": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "label": {
+            "type": "string"
+          },
+          "rubric": {
+            "type": "string",
+            "enum": [
+              "general",
+              "support-bot",
+              "code-review",
+              "structured-output",
+              "classification"
+            ]
+          },
+          "rubric_overrides": {
+            "type": "object"
+          },
+          "judge_model": {
+            "type": "string"
+          },
+          "max_examples": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "max_tokens": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 4096
+          },
+          "judge_max_tokens": {
+            "type": "integer",
+            "minimum": 200,
+            "maximum": 4000
+          },
+          "reasoning_effort": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "off"
+            ],
+            "description": "Thinking effort for both models (default low). off sends none, for non-reasoning models."
+          },
+          "max_cost_usd": {
+            "type": "number"
+          },
+          "owner_approval": {
+            "type": "object",
+            "properties": {
+              "approved": {
+                "type": "boolean"
+              },
+              "owner_message": {
+                "type": "string"
+              },
+              "max_cost_usd": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "eval_status",
+      "description": "One eval's status, progress, spend, and report (verdict line, win/tie/loss, per-criterion scores, stop checks, worst examples side by side); without eval_id, the list of evals (optionally for run_id).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "eval_id": {
+            "type": "string"
+          },
+          "run_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "stop_eval",
+      "description": "Stop a running eval after the calls in flight. The report covers what finished.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "eval_id"
+        ],
+        "properties": {
+          "eval_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "usecase_create",
+      "description": "Start a company job-bot dataset from a website or documents (use-case templates). Without template_id returns the templates and the brief fields each needs.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "template_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "brief": {
+            "type": "object"
+          },
+          "urls": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "texts": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "examples": {
+            "type": "array"
+          },
+          "settings": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "name": "usecase_status",
+      "description": "Use-case job status, cost estimate, teacher token usage and review summary; with show_rows lists rows needing review. Without job_id lists jobs and templates.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string"
+          },
+          "show_rows": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "flag": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "usecase_act",
+      "description": "Act on a use-case job. action 'generate': start or resume teacher generation (billed per token on the owner's Fireworks account, hard token cap; above $0.25 worst case an agent needs owner_approval {approved, owner_message: the owner's exact words, max_cost_usd}). action 'review': accept, reject, edit or move rows via actions [{action: accept|reject|edit|move, row_ids|flag, answer|messages, split}]. action 'export': create a Fireworks Lab dataset from accepted rows (held-out rows stay held out).",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "job_id",
+          "action"
+        ],
+        "properties": {
+          "job_id": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "generate",
+              "review",
+              "export"
+            ]
+          },
+          "settings": {
+            "type": "object"
+          },
+          "max_tokens": {
+            "type": "integer"
+          },
+          "owner_approval": {
+            "type": "object",
+            "properties": {
+              "approved": {
+                "type": "boolean"
+              },
+              "owner_message": {
+                "type": "string"
+              },
+              "max_cost_usd": {
+                "type": "number"
+              }
+            }
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "name": {
+            "type": "string"
+          },
+          "skip_unreviewed": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  ],
+  "model_provider": {
+    "name": "Fireworks",
+    "base_url": "https://api.fireworks.ai/inference/v1",
+    "secret_name": "fireworks",
+    "protocol": "responses",
+    "default_model": "accounts/fireworks/models/glm-5p3",
+    "models": [
+      {
+        "id": "accounts/fireworks/models/glm-5p3",
+        "label": "GLM 5.3 (Fireworks)",
+        "effort_levels": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "context_window": 200000,
+        "auto_compact_token_limit": 160000,
+        "input_modalities": [
+          "text"
+        ]
+      },
+      {
+        "id": "accounts/fireworks/models/glm-5p3-flash",
+        "label": "GLM 5.3 Flash (Fireworks)",
+        "effort_levels": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "context_window": 200000,
+        "auto_compact_token_limit": 160000,
+        "input_modalities": [
+          "text"
+        ]
+      }
+    ],
+    "runtime_models": true
+  },
+  "store": {
+    "tagline": "Fine-tune an open model on your examples and compare it with the original.",
+    "description": "Teach a model to route support requests, follow your writing style or return structured answers. Start with the sample dataset, bring your own examples or ask a Möbius agent to prepare a training plan.\n\nReview the examples, settings and estimated cost. Watch training progress alongside results on examples the model hasn’t seen. Compare answers from the original and tuned models, then choose which saved version to use.\n\nFireworks Lab uses LoRA fine-tuning on your own Fireworks AI account. You need a key with training access. Möbius keeps the key in its vault. Training and evaluation send data to Fireworks, and usage may incur charges on your account. Paid training requires your approval. You can also require approval for free agent training runs in Settings.\n\nScreenshots use demo data and illustrative costs.",
+    "screenshots": [
+      {
+        "src": "static/store/training.png",
+        "alt": "A sample support model at step 72 of 100, with training loss and held-out loss plotted together.",
+        "label": "Track training on unseen examples"
+      },
+      {
+        "src": "static/store/board.png",
+        "alt": "Fireworks Lab shows an agent’s proposed training plan, a run in progress and a completed run.",
+        "label": "Review plans and follow your runs"
+      }
+    ]
+  },
+  "license": "MIT"
+}
