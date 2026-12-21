@@ -102,6 +102,9 @@ export function openChat(chatId) {
   window.parent.postMessage({ type: 'moebius:open-chat', chatId }, '*')
 }
 
+// Only the owner can undo a declined key request, in Möbius's own settings.
+export const UNDO_REFUSAL = 'To change your answer, open Keys settings, find “You said no” and tap “Let it ask again” next to Fireworks Lab. Then come back here.'
+
 // A new chat with an editable draft; the owner's own Send is what asks the agent.
 export const ASK_DRAFT = 'Train a model on '
 export function askAgent(draft = ASK_DRAFT) {

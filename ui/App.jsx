@@ -105,7 +105,14 @@ export default function App({ appId, token }) {
   }, [refresh]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const conn = connectionOf(state, ask, check)
-  const waitingOwner = ['pending', 'sites_pending'].includes(conn.phase)
+  // A refusal stands until the owner lets the app ask again in Settings › Keys;
+  // asking before that only hears "denied". So the button sends them there, and
+  // the app keeps checking, which shows the request again once they allow it.
+  const declined = ['denied', 'sites_denied'].includes(conn.phase)
+  const reviewRefusal = useCallback(() => {
+    window.parent.postMessage({ type: 'moebius:open-settings', section: 'keys' }, '*')
+  }, [])
+  const waitingOwner = declined || ['pending', 'sites_pending'].includes(conn.phase)
   const busy = useMemo(() => !!state && ((state.runs || []).some((r) => ACTIVE_RUN.has(r.status))
     || (state.publishes || []).some((p) => ACTIVE_PUB.has(p.status) || (p.status === 'published' && p.picker?.state === 'pending'))), [state])
 
@@ -118,7 +125,10 @@ export default function App({ appId, token }) {
     return () => clearInterval(id)
   }, [visible, busy, waitingOwner, refresh, connect])
   const wasVisible = useRef(visible)
-  useEffect(() => { if (visible && !wasVisible.current) refresh(); wasVisible.current = visible }, [visible, refresh])
+  useEffect(() => {
+    if (visible && !wasVisible.current) { if (waitingOwner) connect(); else refresh() }
+    wasVisible.current = visible
+  }, [visible, waitingOwner, connect, refresh])
   useEffect(() => window.mobius?.onActivity?.(() => refresh()), [refresh])
 
   // ------------------------------------------------------------ navigation
@@ -170,7 +180,7 @@ export default function App({ appId, token }) {
     return () => window.removeEventListener('message', onMessage)
   }, [go, refresh])
 
-  const ctx = { api, state, refresh, conn, connect, checking, go, home }
+  const ctx = { api, state, refresh, conn, connect, declined, reviewRefusal, checking, go, home }
 
   let body
   if (!state && !loadError) {

@@ -3,7 +3,7 @@ import { Chat, ChevronRight, Key, Robot, Settings } from '@openai/apps-sdk-ui/co
 import { ACTIVE_RUN } from './api.js'
 import { JOB_STATUS, useUseCases } from './UseCase.jsx'
 import {
-  ASK_DRAFT, Callout, PUB_STATUS, RUN_STATUS, Sheet, Spinner, StatusChip, Who, askAgent,
+  ASK_DRAFT, Callout, PUB_STATUS, RUN_STATUS, Sheet, Spinner, StatusChip, UNDO_REFUSAL, Who, askAgent,
   fmtAgo, fmtDuration, fmtLoss, fmtUsd, shortModel, useAsync,
 } from './common.jsx'
 
@@ -11,8 +11,8 @@ const CONNECT_TEXT = {
   none: ['Connect your Fireworks account', 'Fireworks Lab trains on your own Fireworks account. Your key goes straight into the Möbius key vault.', 'Connect Fireworks'],
   pending: ['Waiting for your approval', 'Möbius is showing a key request over this app. Approve it there (paste your Fireworks API key if it asks).', 'Check again'],
   sites_pending: ['Allow training access', 'Fireworks Lab also needs to reach the training addresses. Approve the request Möbius shows over this app.', 'Check again'],
-  sites_denied: ['Training access was declined', 'Fireworks Lab can’t train until you allow it to use your Fireworks key for training.', 'Review the request'],
-  denied: ['Key request declined', 'Fireworks Lab can’t train until you allow it to use your Fireworks key.', 'Review the request'],
+  sites_denied: ['Training access was declined', `Fireworks Lab can’t train without it. ${UNDO_REFUSAL}`, 'Open Keys settings'],
+  denied: ['Key request declined', `Fireworks Lab can’t train without your Fireworks key. ${UNDO_REFUSAL}`, 'Open Keys settings'],
   paused: ['Switched off in Settings › Keys', 'Turn Fireworks Lab back on for the fireworks key in Settings › Keys, then check again.', 'Check again'],
   error: ['Fireworks didn’t accept the connection', null, 'Open settings'],
   checking: ['Checking your Fireworks account…', null, null],
@@ -134,7 +134,7 @@ function AskHint({ compact }) {
   )
 }
 
-export default function Home({ api, state, conn, connect, checking, go, refresh }) {
+export default function Home({ api, state, conn, connect, declined, reviewRefusal, checking, go, refresh }) {
   const uc = useUseCases(api)
   const [unpub, setUnpub] = useState(null)
   const act = useAsync()
@@ -171,9 +171,9 @@ export default function Home({ api, state, conn, connect, checking, go, refresh 
       {!conn.ready && ct && (
         <Callout tone={['denied', 'sites_denied', 'paused', 'error'].includes(conn.phase) ? 'bad' : 'warn'} title={ct[0]}
           action={ct[2] && (
-            <button type="button" className="fx-btn fx-btn-primary" disabled={checking}
-              onClick={() => (conn.phase === 'error' ? go({ name: 'settings' }) : connect({ refreshModels: true }))}>
-              {checking ? <Spinner label="Checking…" /> : <><Key width={16} height={16} aria-hidden="true" />{ct[2]}</>}
+            <button type="button" className="fx-btn fx-btn-primary" disabled={checking && !declined}
+              onClick={() => (conn.phase === 'error' ? go({ name: 'settings' }) : declined ? reviewRefusal() : connect({ refreshModels: true }))}>
+              {checking && !declined ? <Spinner label="Checking…" /> : <><Key width={16} height={16} aria-hidden="true" />{ct[2]}</>}
             </button>
           )}>
           {ct[1] || conn.error}

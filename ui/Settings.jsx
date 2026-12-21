@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Check, ChevronRight, ExternalLink, Globe, History, Key, Reload } from '@openai/apps-sdk-ui/components/Icon'
-import { Problem, Sheet, Spinner, StatusChip, TopBar, fmtAgo, shortModel, useAsync } from './common.jsx'
+import { Problem, Sheet, Spinner, StatusChip, TopBar, UNDO_REFUSAL, fmtAgo, shortModel, useAsync } from './common.jsx'
 import { JOB_STATUS, useUseCases } from './UseCase.jsx'
 
 const STEP_STATE = {
@@ -199,10 +199,10 @@ function UseCases({ api, go }) {
   )
 }
 
-export default function Settings({ api, state, refresh, conn, connect, checking, home, go }) {
+export default function Settings({ api, state, refresh, conn, connect, declined, reviewRefusal, checking, home, go }) {
   const [at, label] = STEP_STATE[conn.phase] || STEP_STATE.none
   const models = state.catalog?.models || []
-  const actionText = conn.phase === 'none' ? 'Connect Fireworks' : conn.phase === 'ready' ? 'Check again' : ['denied', 'sites_denied'].includes(conn.phase) ? 'Review the request again' : 'Check again'
+  const actionText = conn.phase === 'none' ? 'Connect Fireworks' : conn.phase === 'ready' ? 'Check again' : declined ? 'Open Keys settings' : 'Check again'
   return (
     <div className="fx-page">
       <TopBar title="Settings" sub={label} onBack={home} />
@@ -216,11 +216,11 @@ export default function Settings({ api, state, refresh, conn, connect, checking,
               done="Fireworks Lab borrows it for each call and never sees it.">
               {conn.phase === 'pending' ? 'Möbius shows a key request over this app. Approve it there, pasting a Fireworks API key if asked (fireworks.ai → Settings → API Keys).'
                 : conn.phase === 'paused' ? 'Turn Fireworks Lab back on for the fireworks key in Settings › Keys.'
-                : conn.phase === 'denied' ? 'You declined the request. Tap below to see it again.'
+                : conn.phase === 'denied' ? `You declined the request. ${UNDO_REFUSAL}`
                 : 'Tap Connect Fireworks. Möbius asks you for the key in its own dialog, so it never passes through this app.'}
             </Step>
             <Step n={1} at={at} title="Training addresses are allowed" done="Training, checkpoints, publishing and chat answers on api.fireworks.ai.">
-              {conn.phase === 'sites_denied' ? 'You declined training access. Tap below to review it again.' : 'Approve the request for training access that Möbius shows over this app.'}
+              {conn.phase === 'sites_denied' ? `You declined training access. ${UNDO_REFUSAL}` : 'Approve the request for training access that Möbius shows over this app.'}
             </Step>
             <Step n={2} at={at} title="Fireworks confirms your account" done={<span className="fx-mono">{conn.account}</span>}>
               {conn.phase === 'checking' ? 'Checking…' : null}
@@ -229,9 +229,9 @@ export default function Settings({ api, state, refresh, conn, connect, checking,
           {conn.phase === 'error' && <Problem text={conn.error} title="Fireworks refused the connection" />}
           {conn.phase === 'ready' && <p className="fx-small">{models.length ? `${models.length} base models can be fine-tuned on your account.` : 'Model list not loaded yet.'}</p>}
           <div className="fx-actions">
-            <button type="button" className={`fx-btn ${conn.ready ? 'fx-btn-secondary' : 'fx-btn-primary'}`} disabled={checking}
-              onClick={() => connect({ refreshModels: true })}>
-              {checking ? <Spinner label="Checking…" /> : <>{conn.ready ? <Reload width={16} height={16} aria-hidden="true" /> : <Key width={16} height={16} aria-hidden="true" />}{actionText}</>}
+            <button type="button" className={`fx-btn ${conn.ready ? 'fx-btn-secondary' : 'fx-btn-primary'}`} disabled={checking && !declined}
+              onClick={() => (declined ? reviewRefusal() : connect({ refreshModels: true }))}>
+              {checking && !declined ? <Spinner label="Checking…" /> : <>{conn.ready ? <Reload width={16} height={16} aria-hidden="true" /> : <Key width={16} height={16} aria-hidden="true" />}{actionText}</>}
             </button>
             <a className="fx-btn fx-btn-ghost" href="https://app.fireworks.ai/settings/users/api-keys" target="_blank" rel="noopener noreferrer">
               Fireworks API keys<ExternalLink width={14} height={14} aria-hidden="true" />
