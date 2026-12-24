@@ -21,6 +21,7 @@
     "ui/Settings.jsx",
     "ui/Wizard.jsx",
     "ui/RunPage.jsx",
+    "ui/PickerModels.jsx",
     "ui/PlanPage.jsx",
     "ui/Audit.jsx",
     "ui/api.js",

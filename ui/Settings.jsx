@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Check, ChevronRight, ExternalLink, Globe, History, Key, Reload } from '@openai/apps-sdk-ui/components/Icon'
 import { Problem, Sheet, Spinner, StatusChip, TopBar, UNDO_REFUSAL, fmtAgo, shortModel, useAsync } from './common.jsx'
+import { PickerModelsRow, canManagePicker, usePickerModels } from './PickerModels.jsx'
 import { JOB_STATUS, useUseCases } from './UseCase.jsx'
 
 const STEP_STATE = {
@@ -199,6 +200,16 @@ function UseCases({ api, go }) {
   )
 }
 
+function PickerModels({ api }) {
+  const { picker, reload } = usePickerModels(api)
+  return (
+    <section className="fx-section" aria-labelledby="fx-set-picker">
+      <h2 className="fx-h2" id="fx-set-picker">Models in Möbius</h2>
+      <div className="fx-list"><PickerModelsRow picker={picker} reload={reload} /></div>
+    </section>
+  )
+}
+
 export default function Settings({ api, state, refresh, conn, connect, declined, reviewRefusal, checking, home, go }) {
   const [at, label] = STEP_STATE[conn.phase] || STEP_STATE.none
   const models = state.catalog?.models || []
@@ -206,6 +217,7 @@ export default function Settings({ api, state, refresh, conn, connect, declined,
   return (
     <div className="fx-page">
       <TopBar title="Settings" sub={label} onBack={home} />
+      {conn.ready && canManagePicker() && <PickerModels api={api} />}
       <AgentRuns api={api} state={state} refresh={refresh} />
       <ScoreCap api={api} state={state} refresh={refresh} />
       <section className="fx-section" aria-labelledby="fx-set-conn">

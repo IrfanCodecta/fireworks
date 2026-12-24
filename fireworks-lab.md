@@ -99,6 +99,15 @@ about 30 days), Try the base and tuned models side by side, Score it (the eval
 harness), pick a checkpoint, rename, publish and unpublish. Continue is an
 owner action; runs that finished before the state was kept can't continue.
 
+## Models in the picker
+
+Published models join the picker (the Brain in a chat) by themselves. To hide
+one there, or to let one run background tasks and set its order, the owner
+opens **Choose models for chats and background tasks** on Fireworks Lab's home
+or settings screen; Settings then no longer lists Fireworks. A Möbius that
+does not have that row yet keeps these choices in Settings › AI providers ›
+Fireworks. Only the owner can change them.
+
 ## Automatic stop
 
 `params.auto_stop` (default true for new runs; runs from before it existed

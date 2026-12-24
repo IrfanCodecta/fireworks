@@ -81,9 +81,21 @@ export function makeApi(appId, token) {
     }
   }
 
+  // This app's models as Möbius serves them, and the ones the owner hid from the picker.
+  async function pickerModels() {
+    const read = async (path) => {
+      const res = await fetch(path, { headers: auth })
+      if (!res.ok) throw new LabError(`Möbius answered ${res.status}.`, res.status)
+      return res.json()
+    }
+    const [registry, prefs] = await Promise.all([read('/api/models'), read('/api/owner/model-prefs')])
+    return { models: registry.providers?.[`app-${appId}`] || [], hidden: prefs.hidden_ids || [] }
+  }
+
   return {
     call,
     askKey,
+    pickerModels,
     state: () => call('state'),
     connection: (body) => call('connection', { method: 'POST', body }),
     sessions: () => call('fireworks/sessions'),

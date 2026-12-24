@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Chat, ChevronRight, Key, Robot, Settings } from '@openai/apps-sdk-ui/components/Icon'
 import { ACTIVE_RUN } from './api.js'
+import { PickerModelsRow, canManagePicker, usePickerModels } from './PickerModels.jsx'
 import { JOB_STATUS, useUseCases } from './UseCase.jsx'
 import {
   ASK_DRAFT, Callout, PUB_STATUS, RUN_STATUS, Sheet, Spinner, StatusChip, UNDO_REFUSAL, Who, askAgent,
@@ -78,10 +79,10 @@ function ActiveRow({ run, onOpen }) {
   )
 }
 
-function ModelRow({ pub, run, onTry, onUnpublish, onOpen }) {
+function ModelRow({ pub, run, hidden, onTry, onUnpublish, onOpen }) {
   const live = pub.status === 'published'
   const picker = pub.picker?.state
-  const where = !live ? null : picker === 'registered' ? 'In your model picker' : picker === 'waiting_restart' ? 'In the picker after Möbius restarts' : 'Adding to your model picker…'
+  const where = !live ? null : picker === 'registered' ? (hidden ? 'Hidden from your model picker' : 'In your model picker') : picker === 'waiting_restart' ? 'In the picker after Möbius restarts' : 'Adding to your model picker…'
   return (
     <div className="fx-model">
       <button type="button" className="fx-model-main" onClick={onOpen}>
@@ -136,6 +137,8 @@ function AskHint({ compact }) {
 
 export default function Home({ api, state, conn, connect, declined, reviewRefusal, checking, go, refresh }) {
   const uc = useUseCases(api)
+  const { picker, reload: reloadPicker } = usePickerModels(api)
+  const managesPicker = conn.ready && canManagePicker()
   const [unpub, setUnpub] = useState(null)
   const act = useAsync()
   const runs = state.runs || []
@@ -207,16 +210,17 @@ export default function Home({ api, state, conn, connect, declined, reviewRefusa
         </section>
       )}
 
-      {models.length > 0 && (
+      {(models.length > 0 || managesPicker) && (
         <section className="fx-section" aria-labelledby="fx-models">
           <h2 className="fx-h2" id="fx-models">Your models</h2>
           <div className="fx-list">
             {models.map((p) => (
-              <ModelRow key={p.id} pub={p} run={runById.get(p.run_id)}
+              <ModelRow key={p.id} pub={p} run={runById.get(p.run_id)} hidden={picker?.isHidden(p.model)}
                 onOpen={() => go({ name: 'run', id: p.run_id })}
                 onTry={() => go({ name: 'run', id: p.run_id, focus: 'try' })}
                 onUnpublish={() => { act.setError(''); setUnpub(p) }} />
             ))}
+            {managesPicker && <PickerModelsRow picker={picker} reload={reloadPicker} />}
           </div>
         </section>
       )}

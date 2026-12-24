@@ -30,6 +30,9 @@ for chats, helpers and Review Bot.
   session, pipelined forward_backward + optim_step, held-out forward passes,
   heartbeats, save, end the session). Closing the app or restarting Möbius
   loses nothing.
+- **Models in Möbius**: choose which of the app's models the chat model picker
+  shows and which one runs background tasks, in a Möbius sheet over the app
+  (a Möbius without that sheet keeps these choices in Settings)
 - **Publish**: promote → load on Fireworks serverless → add to the picker
   (`runtime_models`). Unpublish unloads and removes it.
 - **Agents**: `fireworks_*` tools and the `fireworks-lab` skill. Every action
